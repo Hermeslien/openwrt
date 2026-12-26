@@ -95,3 +95,19 @@ jobs:
           path: firmware/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Bark notification
+        if: always()
+        continue-on-error: true
+        env:
+          BARK_KEY: ${{ secrets.BARK_KEY }}
+          STATUS: ${{ job.status }}
+        run: |
+          if [ -z "$BARK_KEY" ]; then
+            echo "::notice title=Bark 通知未啟用::想收到手機通知，請在 Settings → Secrets and variables → Actions 新增 BARK_KEY"
+            exit 0
+          fi
+          curl -fsS --max-time 30 -o /dev/null https://api.day.app/push \
+            --data-urlencode "device_key=$BARK_KEY" \
+            --data-urlencode "title=OpenWrt R4S $TAG" \
+            --data-urlencode "body=編譯結果：$STATUS"
