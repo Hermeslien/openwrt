@@ -54,7 +54,10 @@ jobs:
           cat > .config <<'EOF'
           CONFIG_TARGET_rockchip=y
           CONFIG_TARGET_rockchip_armv8=y
-          CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-r4s-enterprise=y
+          CONFIG_TARGET_MULTI_PROFILE=y
+          CONFIG_TARGET_PER_DEVICE_ROOTFS=y
+          CONFIG_TARGET_DEVICE_rockchip_armv8_DEVICE_friendlyarm_nanopi-r4s=y
+          CONFIG_TARGET_DEVICE_rockchip_armv8_DEVICE_friendlyarm_nanopi-r4s-enterprise=y
           CONFIG_PACKAGE_luci=y
           CONFIG_PACKAGE_luci-i18n-base-zh-tw=y
           CONFIG_LUCI_LANG_zh_Hant=y
@@ -65,7 +68,7 @@ jobs:
             echo "CONFIG_PACKAGE_$p=y" >> .config
           done
           make defconfig > /dev/null
-          for want in TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-r4s-enterprise PACKAGE_luci; do
+          for want in TARGET_DEVICE_rockchip_armv8_DEVICE_friendlyarm_nanopi-r4s TARGET_DEVICE_rockchip_armv8_DEVICE_friendlyarm_nanopi-r4s-enterprise PACKAGE_luci; do
             grep -qxF "CONFIG_$want=y" .config || { echo "::error::Not selected: $want"; exit 1; }
           done
           for p in $PACKAGES; do
